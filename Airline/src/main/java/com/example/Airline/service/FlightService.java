@@ -95,4 +95,33 @@ public class FlightService {
                 updatedFlight.getCarrierName()
                 );
     }
+
+    public void deleteFlightById(Long id) {
+        Flight flight=flightRepository.findById(id)
+                .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Flight not found with given ID"+id));
+        flightRepository.deleteById(id);
+    }
+
+    public List<FlightDTO> searchFlights(String source, String destination) {
+
+        List<Flight> flights = flightRepository
+                .findBySourceIgnoreCaseAndDestinationIgnoreCase(source, destination);
+
+        if (flights.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No flights found");
+        }
+
+        return flights.stream()
+                .map(flight -> new FlightDTO(
+                        flight.getId(),
+                        flight.getFlightName(),
+                        flight.getArrivalTime(),
+                        flight.getDepartureTime(),
+                        flight.getSource(),
+                        flight.getDestination(),
+                        flight.getPrice(),
+                        flight.getCarrierName()
+                ))
+                .toList();
+    }
 }
